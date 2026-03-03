@@ -1,24 +1,28 @@
 from collections import UserDict
 from typing import List, Optional
 
+
 class Field:
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         self.value = value
 
     def __str__(self) -> str:
         return str(self.value)
 
+
 class Name(Field):
     pass
 
+
 class Phone(Field):
-    def __init__(self, value: str):
+    def __init__(self, value: str) -> None:
         if not value.isdigit() or len(value) != 10:
             raise ValueError("Телефон повинен містити 10 цифр")
         super().__init__(value)
 
+
 class Record:
-    def __init__(self, name: str):
+    def __init__(self, name: str) -> None:
         self.name: Name = Name(name)
         self.phones: List[Phone] = []
 
@@ -29,8 +33,8 @@ class Record:
         self.phones = [p for p in self.phones if p.value != phone]
 
     def edit_phone(self, old_phone: str, new_phone: str) -> None:
-        for i, p in enumerate(self.phones):
-            if p.value == old_phone:
+        for i, phone in enumerate(self.phones):
+            if phone.value == old_phone:
                 self.phones[i] = Phone(new_phone)
                 return
         raise ValueError("Телефон не знайдено")
@@ -42,8 +46,12 @@ class Record:
         return None
 
     def __str__(self) -> str:
-        phones_str = '; '.join(p.value for p in self.phones)
-        return f"Contact name: {self.name.value}, phones: {phones_str}"
+        phones_str = "; ".join(p.value for p in self.phones)
+        return (
+            f"Contact name: {self.name.value}, "
+            f"phones: {phones_str}"
+        )
+
 
 class AddressBook(UserDict):
     def add_record(self, record: Record) -> None:
@@ -58,7 +66,8 @@ class AddressBook(UserDict):
         else:
             raise KeyError("Контакт не знайдено")
 
-if __name__ == "__main__":
+
+def main() -> None:
     book = AddressBook()
 
     john = Record("John")
@@ -71,7 +80,7 @@ if __name__ == "__main__":
     book.add_record(jane)
 
     print("ВСІ КОНТАКТИ:")
-    for name, record in book.data.items():
+    for record in book.data.values():
         print(record)
 
     john_record = book.find("John")
@@ -80,10 +89,18 @@ if __name__ == "__main__":
         print("\nПісля редагування телефону John:")
         print(john_record)
 
-    found_phone = john_record.find_phone("5555555555")
-    print(f"\nЗнайдений телефон: {found_phone.value if found_phone else 'не знайдено'}")
+        found_phone = john_record.find_phone("5555555555")
+        print(
+            f"\nЗнайдений телефон: "
+            f"{found_phone.value if found_phone else 'не знайдено'}"
+        )
 
     book.delete("Jane")
     print("\nПісля видалення Jane:")
-    for name, record in book.data.items():
+    for record in book.data.values():
         print(record)
+
+
+if __name__ == "__main__":
+    main()
+
